@@ -565,3 +565,13 @@ cases:
   - name: "read -h is an invalid option and prints nothing on stdout"
     stdin: |
       x=$(read -h 2>/dev/null); echo "rc=$? len=${#x}"
+
+  - name: "read keeps control characters in its input"
+    stdin: |
+      printf 'a\001b\033c\177d\n' | { read -r x; printf '%s' "$x" | od -An -c; }
+      printf 'a\002b\n' | { read x; printf '%s' "$x" | od -An -c; }
+
+  - name: "read splits on a control character in IFS"
+    stdin: |
+      IFS=$'\001' read -r a b <<< $'x\001y'; echo "a=[$a] b=[$b]"
+      IFS=$'\001' read -r -d '' a b <<< $'true\001one\ntwo'; echo "a=[$a] b=[$b]"
