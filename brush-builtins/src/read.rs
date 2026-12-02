@@ -528,11 +528,6 @@ fn read_line_with_reader(
                     return Ok(ReadResult::Line(line));
                 }
 
-                // Ignore non-whitespace control characters.
-                if ch.is_ascii_control() && !ch.is_ascii_whitespace() {
-                    continue;
-                }
-
                 line.push(ch);
                 output_chars += 1;
 
